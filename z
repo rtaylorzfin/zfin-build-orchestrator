@@ -89,6 +89,8 @@ Feature ops:
 CI / bootstrap (no activation needed):
   z build <phase...> [--build --test]   hands-free build/deploy (configure|load-db|
                                         load-solr|deploy-jenkins|deploy|all)
+                                        load-db --dump /opt/zfin/unloads/db/<d>/<d>.bak loads
+                                        that dump instead of the newest
   z scaffold [--root DIR]               create the recommended dev-tree layout (see
                                         docs/dev-tree-layout.md)
   z fresh-install [--dry-run]           guided day-zero setup on a bare workstation

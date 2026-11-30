@@ -318,6 +318,31 @@ cd $ZFIN_DEV_ROOT/worktrees/zfin-1234
 #    tmux session, so nothing is left pointing at a worktree that no longer exists.
 ```
 
+### Running a data load on a stack (a fresh dump, then a Jenkins job)
+
+Rehearsing a production load, such as the quarterly UniProt load, against current data:
+
+```bash
+cd $ZFIN_DEV_ROOT/worktrees/zfin-1234
+z build load-db --dump /opt/zfin/unloads/db/2026.11.29.1/2026.11.29.1.bak   # a specific dump, + liquibase
+z build deploy-jenkins                      # provisioning doesn't start Jenkins
+echo DISABLE_OIDC=true >> docker/.env       # local Jenkins accounts (see "Without keycloak")
+z up jenkins                                # creates admin + secrets/initialAdminPassword
+z run -c 'jenkins-cli build UniProt-Diff-Load -p UNIPROT_COMMIT_CHANGES=true -s -v'
+```
+
+**Run the load as its Jenkins job, not as `gradle <task>`.** The job is what archives the reports
+and keeps the build history, as on production. `jenkins-cli` inside `z run` finds the
+`initialAdminPassword` credentials by itself. The `admin` password is also in `z status`, for
+the build pages at `https://<stack>.<domain>/jobs/`.
+
+**UniProt.** The dump records each release in `uniprot_release`, but the file it names
+(`upr_path`, e.g. `2026-11-04/pre_zfin.dat`) is on production. The release-check job won't
+fetch a release that is already recorded.
+- Copy the file into the shared archive at `stacks/mounts/research/vol/archive/load_files/UniProt-archive/<upr_date>/pre_zfin.dat`, inside the dated directory. The stack sees it as `/research/zarchive/load_files/UniProt-archive/`.
+- Check it against the row's `upr_size` and `upr_md5`.
+- Then run `UniProt-Diff-Load`, then `UniProt-Secondary-Term-Load`. Each refuses to commit more than its action threshold (`ACTION_SIZE_ERROR_THRESHOLD`, 30000 for the secondary load), so a large InterPro release can stop it.
+
 ### Building a seed from a dump (`z seed new`)
 
 `z seed new --from <project>` captures a stack that is already loaded. `z seed new` alone makes one from

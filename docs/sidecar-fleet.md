@@ -116,6 +116,7 @@ For the same reason the sidecar's profile pre-accepts Claude's folder-trust prom
 | A crewmate stops at "trust this folder" or "Yes, I accept" | The image predates the pre-accept change. Rebuild it; meanwhile `fleet crew` answers both prompts itself. |
 | Two stacks provisioned together collide on a port | Fixed in 08d4798 (atomic offset claim). If it still happens, `z feature new` dies with a duplicate-offset message: rerun it. |
 | `z exec db psql` breaks | Use `docker exec -i <stack>-db-1 psql -U postgres -d zfindb`. |
+| A load or report needs running on a stack | Run its Jenkins job, not `gradle <task>`, so the artifacts are archived: `z build deploy-jenkins`, then `DISABLE_OIDC=true` in `docker/.env` and `z up jenkins`, then `z run -c 'jenkins-cli build <Job> -p KEY=val -s -v'`. See "Running a data load on a stack" in dev-stacks.md. |
 | npm can't resolve the newest version of a package | Expected: the project `.npmrc` has `min-release-age=7`. Don't bypass it. |
 | The supervisor forgot a decision after a long session | Its memory was summarized. `state.md` is the record: ask it to reread `fleet state <ticket>`. |
 

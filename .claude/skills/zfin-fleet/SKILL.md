@@ -74,6 +74,12 @@ provisioning -> briefed -> plan-review -> implementing -> my-review -> ready-to-
 - `z feature rm` deletes the worktree, `.sidecar/` included. That's why `fleet down` archives `deliverables/` first. Archive layout: `archive/reports/<ticket>/<name>`.
 - Never run `z feature rm` from inside the stack's own pane or shell. `fleet down` runs it from `worktrees/main`.
 - The crewmate's `Bash` runs in the container: the worktree is at `/opt/zfin/source_roots/zfin.org`, the site is at `https://httpd/` (self-signed), and there's no `gh` and no `acli`.
+- Run loads and reports as their **Jenkins job**, not `gradle <task>`: the developer wants the archived artifacts and build history.
+  - Jenkins isn't started by provisioning: run `z build deploy-jenkins`.
+  - For auth, set `DISABLE_OIDC=true` in the stack's `docker/.env`, then `z up jenkins`.
+  - Trigger with `z run -c 'jenkins-cli build <Job> -p KEY=val -s -v'`. It picks up `initialAdminPassword` itself.
+  - To load a specific dump: `z build load-db --dump /opt/zfin/unloads/db/<d>/<d>.bak`.
+  - Data-load details, including UniProt release files: dev-stacks.md, "Running a data load on a stack".
 - psql from the host: `docker exec -i <stack>-db-1 psql -U postgres -d zfindb`. `z exec db psql` breaks.
 - The project `.npmrc` has `min-release-age=7`, so the newest npm versions may not resolve yet. That's expected; don't bypass it.
 - If an old `zfin-claude` image is still in use and npm fails with EALLOWSCRIPTS, rebuild the image (fixed in orchestrator 329d933) or `unset NPM_CONFIG_ALLOW_SCRIPTS` per command.
