@@ -47,7 +47,7 @@ Convert the Markdown with `md2adf.py` too, then
 `acli jira workitem comment create --key ZFIN-1234 --body-file comment.adf.json`. To fix your
 own comment, add `--edit-last` (it replaces the body instead of adding a second comment).
 
-`md2adf.py` doesn't nest marks: inline code inside `**bold**` stays as literal backticks. Write
+`md2adf.py` handles Markdown tables (first row is the header). It doesn't nest marks: inline code inside `**bold**` stays as literal backticks. Write
 `**Label:** text with `code`` instead.
 
 ## Conventions the developer uses
