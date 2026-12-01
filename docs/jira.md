@@ -54,7 +54,8 @@ own comment, add `--edit-last` (it replaces the body instead of adding a second 
 - **Splitting a large ticket:** separate Tasks in the Product Backlog, each linked "1 - Relates"
   to the original, rather than subtasks. Propose the whole breakdown (summary, scope, points,
   dependencies) first; the developer may create them one at a time. Then comment on the
-  original with the breakdown.
+  original with the breakdown. **Leave the original open** until every ticket split from it is
+  finished; only then resolve it.
 - **A comment that should be its own ticket:** create the ticket, link it to the one with the
   comment, and leave the comment alone (the developer edits it if needed).
 - **Grooming an old ticket:** check its claims against current code and the latest production
