@@ -69,6 +69,9 @@ own comment, add `--edit-last` (it replaces the body instead of adding a second 
   comment or a deliverable, not the description.
 - **Database cleanup tickets:** don't make separate archives of dropped tables. The daily
   production snapshots (`/research/zunloads/databases/zfindb/<YYYY.MM.DD.N>/`) already hold them;
-  say which snapshot date has the data, and have the work add the tables to a tombstone file in
-  the repo (`reference/dropped-tables.md`). Only data worth keeping on its own (e.g. the Thisse
-  imports) gets a separate dump.
+  say which snapshot date has the data. The ticket is the record: no tombstone file in the repo.
+  Have the work name the drop migration after the ticket (`ZFIN-NNNN.sql`), so a grep for a table
+  name finds the `drop table` and leads to the ticket. Only data worth keeping on its own (e.g. the
+  Thisse imports) gets a separate dump.
+- **Ask before every description edit**, including small follow-up fixes: show the before and
+  after, then wait for a y. An earlier y covers only the change it was given for.
