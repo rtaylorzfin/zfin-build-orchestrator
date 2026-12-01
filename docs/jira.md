@@ -42,6 +42,14 @@ link it: `acli jira workitem link create --out ZFIN-NEW --in ZFIN-OLD --type "1 
 Re-read the ticket with `--json --fields '*all'` to check the component, sprint, points and link
 took.
 
+## Commenting
+Convert the Markdown with `md2adf.py` too, then
+`acli jira workitem comment create --key ZFIN-1234 --body-file comment.adf.json`. To fix your
+own comment, add `--edit-last` (it replaces the body instead of adding a second comment).
+
+`md2adf.py` doesn't nest marks: inline code inside `**bold**` stays as literal backticks. Write
+`**Label:** text with `code`` instead.
+
 ## Conventions the developer uses
 - **Splitting a large ticket:** separate Tasks in the Product Backlog, each linked "1 - Relates"
   to the original, rather than subtasks. Propose the whole breakdown (summary, scope, points,
