@@ -14,6 +14,7 @@ Helper: `F=<this skill dir>/bin/fleet`. Run `$F` with no arguments for its usage
 - You were started in `stacks/orchestrator`, which is why this skill loaded. Keep that as the working directory: `fleet` resolves the stacks root from `ZFIN_DEV_ROOT`, not from it.
 - Run `herdr` commands against the developer's **default** session. Never stop the default herdr server.
 - `acli` (Jira) and `gh` work on the host. The container has neither, so gather that data yourself and put it in `.sidecar/data/`.
+- Jira fields, ADF descriptions (`bin/md2adf.py` / `bin/adf2md.py`), creating, linking and the developer's grooming conventions: `docs/jira.md`.
 
 ## Lifecycle (one ticket)
 

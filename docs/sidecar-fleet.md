@@ -20,7 +20,7 @@ The supervisor's playbook is the `zfin-fleet` skill in this repo (`.claude/skill
    docker build --build-arg ZFIN_RELEASE=main --build-arg DOCKER_ARCH=-arm64 \
      -t zfin-claude:main-arm64 compose/claude
    ```
-4. **Host tools the supervisor uses:** `acli` (Jira) and `gh`. The sidecar container has neither. The supervisor fetches that data and puts it in the stack's `.sidecar/data/`.
+4. **Host tools the supervisor uses:** `acli` (Jira) and `gh`. The sidecar container has neither. The supervisor fetches that data and puts it in the stack's `.sidecar/data/`. How it reads, creates and links Jira tickets: [jira.md](jira.md).
 
 ## Starting a session
 
