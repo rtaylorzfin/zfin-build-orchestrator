@@ -64,3 +64,11 @@ own comment, add `--edit-last` (it replaces the body instead of adding a second 
 - **Write-ups for a later ticket:** give the developer paste-ready text and save a copy in the
   stack's `.sidecar/deliverables/` so it is archived at teardown.
 - Story points: offer an estimate when asked; the developer adjusts.
+- **Keep descriptions short.** Give what's needed to do the work and point to the source ticket
+  for history; don't retell linked tickets. Detail (per-table stats, investigations) belongs in a
+  comment or a deliverable, not the description.
+- **Database cleanup tickets:** don't make separate archives of dropped tables. The daily
+  production snapshots (`/research/zunloads/databases/zfindb/<YYYY.MM.DD.N>/`) already hold them;
+  say which snapshot date has the data, and have the work add the tables to a tombstone file in
+  the repo (`reference/dropped-tables.md`). Only data worth keeping on its own (e.g. the Thisse
+  imports) gets a separate dump.
