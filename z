@@ -9,7 +9,7 @@
 // through one GroovyClassLoader (lib/ on its classpath -> `ZfinUtil` is a single Class, so
 // the typed param resolves and command classes can call each other).
 //
-//   stack ops (target from cwd):        run exec up down pull log restart status  -> StackOps
+//   stack ops (target from cwd):        run exec up recreate stop down pull log restart status  -> StackOps
 //   feature ops:                       feature new|ls|rm|refresh|freeze|thaw|session
 //                                      (freeze/thaw also top-level: `z freeze` in a worktree)
 //   seeds (host-wide, not per ticket): seed new|push|pull|restore|add-volumes|verify|ls|rm
@@ -66,7 +66,9 @@ Stack ops (act on the stack that owns the working directory):
   z down [svc...]       remove containers + network (-v also discards this stack's data)
   z pull [svc...]       pull image(s)
   z log  [svc...]       tail logs
-  z restart [svc...]    restart service(s)
+  z restart [svc...]    restart service(s), reusing their containers
+  z recreate svc...     replace the service(s)' containers, keeping data: picks up
+                        image/.env/compose changes that restart does not
   z status [-v|--json]  the active stack: url, desc, dir, branch, data, what is running, jenkins login
                         (-v adds ports, compose/env files, and the container table)
   z resetwal [<container>|<ticket>] [-y]
@@ -217,7 +219,7 @@ Flags for a subcommand:  z feature <sub> --help   (e.g. z feature new --help)'''
     // any subdirectory). An explicit COMPOSE_* in the environment still wins. NOT the
     // origin-side commands (feature/build/shared/fresh-install) -- they pass -p/-f/--env-file
     // explicitly and shouldn't silently inherit whichever tree you happen to stand in.
-    case ['run', 'exec', 'up', 'stop', 'down', 'pull', 'log', 'restart', 'status']:
+    case ['run', 'exec', 'up', 'recreate', 'stop', 'down', 'pull', 'log', 'restart', 'status']:
         zfinUtil.resolveStack(new File('.').canonicalFile)
         runCmd('StackOps', [cmd] + rest)
         break

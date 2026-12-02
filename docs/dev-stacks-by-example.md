@@ -59,7 +59,9 @@ Stack ops (act on the stack that owns the working directory):
   z down [svc...]       remove containers + network (-v also discards this stack's data)
   z pull [svc...]       pull image(s)
   z log  [svc...]       tail logs
-  z restart [svc...]    restart service(s)
+  z restart [svc...]    restart service(s), reusing their containers
+  z recreate svc...     replace the service(s)' containers, keeping data: picks up
+                        image/.env/compose changes that restart does not
   z status [-v|--json]  the active stack: url, desc, dir, branch, data, what is running
                         (-v adds ports, compose/env files, and the container table)
 

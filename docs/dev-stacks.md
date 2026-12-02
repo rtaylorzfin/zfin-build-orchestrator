@@ -131,7 +131,7 @@ tool's own files are found from where `z` lives, and the ZFIN checkout from wher
 |------|------|
 | `z` | The front door (Groovy). Self-locates, builds one `ZfinUtil`, and routes each command to its class — run in-process. |
 | `lib/ZfinUtil.groovy` | Shared class: process/logging helpers, canonical roots, and the volume capture/restore contract (`APP_VOLS`/`CACHE_VOLS`/`DATA_VOLS`) — the single source seed, freeze, thaw and new-feature all read. |
-| `lib/StackOps.groovy` | The stack lifecycle family: `run`/`exec`/`up`/`stop`/`down`/`pull`/`log`/`restart`/`status`. |
+| `lib/StackOps.groovy` | The stack lifecycle family: `run`/`exec`/`up`/`recreate`/`stop`/`down`/`pull`/`log`/`restart`/`status`. |
 | `lib/SharedStack.groovy` | The shared data stack (`z shared up`/`down`/`status`) that `--shared-db` features attach to. |
 | `lib/FeatureShare.groovy` | `z feature share`/`unshare`: switch an existing stack to the shared db+solr, or back to its own. |
 | `lib/NewFeature.groovy` | Provision a feature: worktree + `docker/.env` + boot (`z feature new`). |
@@ -173,7 +173,7 @@ profile is the unit a value cannot express.
 
 ## How a stack is targeted
 
-There is nothing to activate. Stack ops (`run`/`exec`/`up`/`stop`/`down`/`pull`/`log`/
+There is nothing to activate. Stack ops (`run`/`exec`/`up`/`recreate`/`stop`/`down`/`pull`/`log`/
 `restart`/`status`) resolve the checkout root via git, read its **`docker/.env`**, and target
 the stack that file describes for that one invocation — announced on stderr:
 

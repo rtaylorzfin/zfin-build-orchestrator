@@ -1,6 +1,6 @@
 // StackOps -- the stack lifecycle commands, acting on the stack that owns the working
 // directory (ZfinUtil.resolveStack: git for the checkout root, then its docker/.env):
-// run / exec / up / stop / down / pull / log / restart / status. z routes the whole family here
+// run / exec / up / recreate / stop / down / pull / log / restart / status. z routes the whole family here
 // (args[0] is the op), so z itself stays pure routing. All but `status` need a stack -- either
 // activated (COMPOSE_FILE in the environment) or auto-detected from cwd by
 // ZfinUtil.resolveStack, which z calls for this family; status reports gracefully with neither.
@@ -123,6 +123,19 @@ class StackOps {
         switch (op) {
             case 'run':     runExec(false, rest); break
             case 'exec':    runExec(true, rest); break
+            // recreate: replace the named services' containers with new ones from the current
+            // compose files and .env, keeping volumes -- what `z down` + `z up` does for them,
+            // without touching the network or anything else running. `restart` reuses the old
+            // container, so an image, env or mount change only lands this way (or via a bare
+            // `z up`, which recreates whatever it sees changed). --no-deps: --force-recreate
+            // applies to every service in the run, so `up tomcat` alone would also replace db.
+            // Services are required: the whole stack is `z down && z up`, said plainly.
+            case 'recreate':
+                if (!rest.any { !it.startsWith('-') })
+                    die("z recreate needs the service(s) to replace, e.g. z recreate tomcat httpd\n" +
+                        "   (the whole stack: z down && z up)", 2)
+                rest = ['--force-recreate', '--no-deps'] + rest
+                // fall through: the rest is `up` (frozen guard, --arch, shared-db connect, proxy check)
             case 'up':
                 requireStack()
                 refuseIfFrozen()
@@ -149,7 +162,7 @@ class StackOps {
                     zfinUtil.childEnv['DOCKER_DB_ARCH'] = suffix
                     // --no-deps: the override applies to every service in this compose run, so
                     // without it `up jenkins` would also recreate db on the foreign arch.
-                    rest = ['--no-deps'] + rest
+                    if (!rest.contains('--no-deps')) rest = ['--no-deps'] + rest
                 }
                 checkServices(rest)
                 // A --shared-db stack keeps its app tier single-homed and reaches shared data
