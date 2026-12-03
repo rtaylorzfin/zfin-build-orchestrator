@@ -40,7 +40,7 @@ provisioning -> briefed -> plan-review -> implementing -> my-review -> ready-to-
    - the branch and SHA;
    - what was verified, and what wasn't;
    - the PR description: the crewmate's `deliverables/PR.md`, reviewed by you.
-   The developer pushes and opens the PR. Never push. Long descriptions pasted through the terminal get truncated, so offer to apply it yourself with `gh pr edit <n> -R ZFIN/zfin --body-file <file>` (or `--title`), and run it only after the developer says yes; it is outward-facing.
+   The developer pushes and opens the PR. Never push. Branches go to the developer's fork (`origin`, rtaylorZFIN/zfin), with the PR opened from it against `ZFIN/zfin`, unless there's a good reason to push to `canon`. Before giving a push command, check where an existing PR's head lives (`gh pr view <n> -R ZFIN/zfin --json headRepositoryOwner`): #2102 (zfin-10613) predates this rule and stays on `canon`. Long descriptions pasted through the terminal get truncated, so offer to apply it yourself with `gh pr edit <n> -R ZFIN/zfin --body-file <file>` (or `--title`), and run it only after the developer says yes; it is outward-facing.
 9. **Teardown**, only after the developer says so.
    - Run `$F check <ticket>`. It's read-only: is the branch pushed and matching origin, is the worktree clean, which deliverables are there.
    - Show the developer the result and ask "tear down <ticket>? (y/n)".
