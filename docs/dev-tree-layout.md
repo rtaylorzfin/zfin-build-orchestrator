@@ -43,7 +43,9 @@ $ZFIN_DEV_ROOT/                  e.g. /opt/zfin/source_roots/features
 │   └── <tag>/
 ├── archive/                     parked state
 │   ├── <ticket>/                a frozen stack's volumes (z feature freeze)
-│   └── sessions/                sidecar session history (z feature session)
+│   ├── sessions/                sidecar session history (z feature session)
+│   ├── reports/<ticket>/        a ticket's deliverables, kept after teardown (fleet down)
+│   └── handoffs/                supervisor handoffs between sessions (YYYY-MM-DD.md)
 ├── cache/                       z seed new's staging; safe to delete
 ├── config/                      tooling configuration beyond zfin-dev.env
 │   └── certs/<domain>/          the development TLS certificate (z cert)

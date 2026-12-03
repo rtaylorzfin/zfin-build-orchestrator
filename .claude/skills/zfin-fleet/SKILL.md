@@ -48,6 +48,16 @@ provisioning -> briefed -> plan-review -> implementing -> my-review -> ready-to-
 
 `$F status` shows every ticket's stage, who it's waiting on, and the crewmate's state; `$F status --pr` adds push state, PR number, draft, checks, `EMPTY-DESCRIPTION` and `PR-HEAD-BEHIND`. Use it to answer "is everything pushed and PR'd?". Reread a ticket's `state.md` (`$F state <t>`) before acting on it: it is the source of truth, and your own memory may have been summarized.
 
+## Session handoff
+A long supervisor session re-sends its whole history every turn. Once it has been summarized, or when the work moves to a new batch, suggest a fresh session with a handoff.
+- **Start of a session:** read the newest `archive/handoffs/*.md`, if there is one, then run `$F status`.
+- **Writing one** (`archive/handoffs/YYYY-MM-DD.md`, never the scratchpad): only what no `state.md`, memory or doc holds:
+  - work outside the fleet (tickets without a stack, ad hoc analyses);
+  - anything awaiting the developer's y, with the exact draft's path;
+  - offers the developer hasn't answered;
+  - scratchpad files worth keeping: copy them first (`archive/reports/<ticket>/`), and record where they went.
+  Before writing, bring every ticket's `state.md` up to date, so the handoff can just point at `$F status`. Keep it to a page.
+
 ## Review checklist
 - [ ] Read the whole diff, and judge whether its scope is minimal.
 - [ ] Tests exist **and CI's own command runs them**. ZFIN unit tests run only through the `org.zfin.UnitTests` suite (`build.gradle`, `-PnonSmokeTests`), so a new test class must be registered there. This was missed once.

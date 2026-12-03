@@ -41,6 +41,8 @@ herdr's sidebar shows each crewmate as working, blocked, idle or done. You can t
 
 To resume the supervisor after a restart, run `claude --continue` in the same directory. Its per-ticket state lives in files (below), so a resumed or summarized supervisor rereads it rather than relying on memory.
 
+**Starting fresh with a handoff.** `--continue` brings back the whole conversation, and every turn re-sends it, so a session that has run for days gets expensive and has already lost detail to summaries. When that happens, ask the supervisor to write a handoff, then start a new `claude` in the same directory. The handoff (`archive/handoffs/YYYY-MM-DD.md`) holds only what isn't in a ticket's `state.md`, memory or the docs: work outside the fleet, drafts awaiting your y, unanswered offers, and where any scratchpad files were saved. The new session reads the newest handoff and runs `fleet status` before anything else. First used on 2026-12-03, after a two-day session that had been summarized once.
+
 ## The lifecycle of one ticket
 
 ```
@@ -118,7 +120,7 @@ For the same reason the sidecar's profile pre-accepts Claude's folder-trust prom
 | `z exec db psql` breaks | Use `docker exec -i <stack>-db-1 psql -U postgres -d zfindb`. |
 | A load or report needs running on a stack | Run its Jenkins job, not `gradle <task>`, so the artifacts are archived: `z build deploy-jenkins`, then `DISABLE_OIDC=true` in `docker/.env` and `z up jenkins`, then `z run -c 'jenkins-cli build <Job> -p KEY=val -s -v'`. See "Running a data load on a stack" in dev-stacks.md. |
 | npm can't resolve the newest version of a package | Expected: the project `.npmrc` has `min-release-age=7`. Don't bypass it. |
-| The supervisor forgot a decision after a long session | Its memory was summarized. `state.md` is the record: ask it to reread `fleet state <ticket>`. |
+| The supervisor forgot a decision after a long session | Its memory was summarized. `state.md` is the record: ask it to reread `fleet state <ticket>`. For a long session, start a fresh one with a handoff (see "Starting a session"). |
 
 ## Why it works this way
 
