@@ -54,6 +54,20 @@ services:
     environment:
       SOLR_HEAP: ""
       SOLR_JAVA_MEM: "-Xms${DOCKER_SOLR_HEAP_MIN:-1g} -Xmx${DOCKER_SOLR_HEAP_MAX:-8g} -XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent"
+  # Tomcat's heap, capped per stack. The base file sets JVM_OPTS, which nothing in Tomcat reads
+  # (catalina.sh takes JAVA_OPTS and CATALINA_OPTS; the image's setenv.sh only appends JMX
+  # flags to CATALINA_OPTS). With no -Xmx the JVM takes 25% of the memory it sees, which in
+  # Docker Desktop's VM is the whole VM: 12.5g of 46.7g per Tomcat. On 2026-12-08 seven stacks'
+  # Tomcats were OOM-killed at once that way. CATALINA_OPTS rather than JAVA_OPTS: it applies to
+  # start/run only, not to `catalina.sh stop`. Setting the same key the base file will use once
+  # its JVM_OPTS is fixed means this overlay's value wins either way.
+  # DOCKER_TOMCAT_HEAP_MAX in the stack's .env overrides the cap per stack.
+  tomcat:
+    environment:
+      CATALINA_OPTS: "-Xms1g -Xmx${DOCKER_TOMCAT_HEAP_MAX:-4g} -Xss2m"
+  tomcatdebug:
+    environment:
+      CATALINA_OPTS: "-Xms1g -Xmx${DOCKER_TOMCAT_HEAP_MAX:-4g} -Xss2m"
   # certbot asks for a real certificate for the stack's hostname. A feature stack's name is not
   # publicly resolvable, so it fails on every `up` and reads as a failure in `docker ps -a`; an
   # outside proxy with acme-companion issues certificates itself if it can. Nothing depends on it.
