@@ -25,7 +25,7 @@ resolving, and editing a field. Show the draft first. Reading is always fine.
 | Status | | new tickets start as "New Request" |
 | Type | | Task, Story, Bug |
 | Link types | | `1 - Relates`, `Cloners` |
-| Site | `customfield_10028` | `trunk`, `TEST`, `PROD`: which VM a "Ready To Build" / "Ready to Test" ticket is at |
+| Site | `customfield_10028` | `TRUNK`, `TEST`, `PROD`: which VM a "Ready To Build" / "Ready To Test" ticket is at |
 | Fix versions | `fixVersions` | a release, e.g. `1188` ("malachite") |
 | Special Attention | (field id not checked) | manual steps needed to build the ticket on TEST |
 
@@ -36,22 +36,24 @@ ticket is at, and the ticket goes through build and test once per site:
 | Step | Status | Site | Meaning |
 |---|---|---|---|
 | 1 | New Request | | not started |
-| 2 | In development | | being worked on |
+| 2 | In Development | | being worked on |
 | 3 | Code Review | | PR open for review |
-| 4 | Ready To Build | trunk | waiting for the next trunk build (trunk: the CI-built VM developers test on) |
-| 5 | Ready to Test | trunk | built on trunk; developers test it there |
+| 4 | Ready To Build | TRUNK | waiting for the next trunk build (trunk: the CI-built VM developers test on) |
+| 5 | Ready To Test | TRUNK | built on trunk; developers test it there |
 | 6 | Ready To Build | TEST | passed on trunk; waiting for the TEST build (TEST: the staging VM, more stable than trunk, where the internal team tests) |
-| 7 | Ready to Test | TEST | built on TEST; the team tests it there |
+| 7 | Ready To Test | TEST | built on TEST; the team tests it there |
 | 8 | Ready To Build | PROD | passed on TEST; waiting for the production release |
-| 9 | Ready to Test | PROD | released; checked on production |
+| 9 | Ready To Test | PROD | released; checked on production |
 | 10 | Resolved | | done |
 
-- **A failed test, at any site, sends the ticket back to In development.** It then goes through
+- **Need Reqts** is outside the numbered flow: the ticket is waiting for requirements before
+  work can start.
+- **A failed test, at any site, sends the ticket back to In Development.** It then goes through
   Code Review and every site again.
-- Moving to the next site means going from "Ready to Test" back to "Ready To Build" with a new
+- Moving to the next site means going from "Ready To Test" back to "Ready To Build" with a new
   Site. That is the one place a ticket moves left on the board without having failed.
 - In a hand-off, say where the ticket stands in these terms, e.g. "PR approved: ready for
-  Ready To Build, Site trunk".
+  Ready To Build, Site TRUNK".
 
 ## Sprint cycle
 Sprints usually last 4 weeks.
@@ -64,7 +66,7 @@ Sprints usually last 4 weeks.
    Test, Site TEST. A ticket that needs manual steps for the TEST build has them in the
    **Special Attention** field.
 4. **Bailing:** the TEST staging environment is handed to the **Bailers**, a rotating group who
-   test each ticket. It passes to Ready To Build, Site PROD, or fails back to In development.
+   test each ticket. It passes to Ready To Build, Site PROD, or fails back to In Development.
 
 When planning a crewmate's work, aim for it to reach Ready To Build, Site TEST, before the
 sprint ends. A ticket that needs manual deploy steps should come with paste-ready text for
