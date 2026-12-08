@@ -25,6 +25,50 @@ resolving, and editing a field. Show the draft first. Reading is always fine.
 | Status | | new tickets start as "New Request" |
 | Type | | Task, Story, Bug |
 | Link types | | `1 - Relates`, `Cloners` |
+| Site | `customfield_10028` | `trunk`, `TEST`, `PROD`: which VM a "Ready To Build" / "Ready to Test" ticket is at |
+| Fix versions | `fixVersions` | a release, e.g. `1188` ("malachite") |
+| Special Attention | (field id not checked) | manual steps needed to build the ticket on TEST |
+
+## Status flow
+Board columns are statuses. From "Ready To Build" on, the **Site** field says which VM the
+ticket is at, and the ticket goes through build and test once per site:
+
+| Step | Status | Site | Meaning |
+|---|---|---|---|
+| 1 | New Request | | not started |
+| 2 | In development | | being worked on |
+| 3 | Code Review | | PR open for review |
+| 4 | Ready To Build | trunk | waiting for the next trunk build (trunk: the CI-built VM developers test on) |
+| 5 | Ready to Test | trunk | built on trunk; developers test it there |
+| 6 | Ready To Build | TEST | passed on trunk; waiting for the TEST build (TEST: the staging VM, more stable than trunk, where the internal team tests) |
+| 7 | Ready to Test | TEST | built on TEST; the team tests it there |
+| 8 | Ready To Build | PROD | passed on TEST; waiting for the production release |
+| 9 | Ready to Test | PROD | released; checked on production |
+| 10 | Resolved | | done |
+
+- **A failed test, at any site, sends the ticket back to In development.** It then goes through
+  Code Review and every site again.
+- Moving to the next site means going from "Ready to Test" back to "Ready To Build" with a new
+  Site. That is the one place a ticket moves left on the board without having failed.
+- In a hand-off, say where the ticket stands in these terms, e.g. "PR approved: ready for
+  Ready To Build, Site trunk".
+
+## Sprint cycle
+Sprints usually last 4 weeks.
+
+1. **Sprint start:** the team pulls in enough tickets to fill its time, usually 11 story points
+   per developer per week, so about 44 per developer per sprint.
+2. **During the sprint:** each developer works through tickets as they have bandwidth. The aim
+   is to get each ticket to Ready To Build, Site TEST, as soon as possible.
+3. **Sprint end:** TEST is built with the release candidate, and its tickets move to Ready to
+   Test, Site TEST. A ticket that needs manual steps for the TEST build has them in the
+   **Special Attention** field.
+4. **Bailing:** the TEST staging environment is handed to the **Bailers**, a rotating group who
+   test each ticket. It passes to Ready To Build, Site PROD, or fails back to In development.
+
+When planning a crewmate's work, aim for it to reach Ready To Build, Site TEST, before the
+sprint ends. A ticket that needs manual deploy steps should come with paste-ready text for
+Special Attention.
 
 ## Creating a ticket
 Descriptions must be ADF, not Markdown. Write Markdown, convert it with
