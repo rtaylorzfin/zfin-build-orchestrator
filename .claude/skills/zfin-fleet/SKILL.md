@@ -89,6 +89,9 @@ A long supervisor session re-sends its whole history every turn. Once it has bee
   - Jenkins isn't started by provisioning: run `z build deploy-jenkins`.
   - For auth, set `DISABLE_OIDC=true` in the stack's `docker/.env`, then `z up jenkins`.
   - Trigger with `z run -c 'jenkins-cli build <Job> -p KEY=val -s -v'`. It picks up `initialAdminPassword` itself.
+  - From a crewmate's container, Jenkins is `http://jenkins:9499/jobs/` (port 9499, prefix `/jobs`), not 8080.
+  - After a redeploy of a changed job `config.xml`, the running Jenkins can keep serving the old definition: `jenkins-cli reload-job <Job>` (seen 2026-12-08, a new parameter missing).
+  - `jenkins-cli build` can't pass file parameters; build through the REST API (`buildWithParameters`) for jobs that take an upload.
   - To load a specific dump: `z build load-db --dump /opt/zfin/unloads/db/<d>/<d>.bak`.
   - Data-load details, including UniProt release files: dev-stacks.md, "Running a data load on a stack".
 - psql from the host: `docker exec -i <stack>-db-1 psql -U postgres -d zfindb`. `z exec db psql` breaks.
