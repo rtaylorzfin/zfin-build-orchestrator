@@ -81,7 +81,15 @@ A long supervisor session re-sends its whole history every turn. Once it has bee
 - **Don't edit a crewmate's worktree yourself.** Code changes go through the crewmate. If you must write something (e.g. an urgent fix), do it in a separate worktree on its own branch, then brief the crewmate to cherry-pick it after its current commit. Two writers in one worktree collide.
 - **Host actions a crewmate asks for** under `## Needs from host`: start or restart that stack's own services (`z up <svc>`, `docker restart <stack>-<svc>-1`) without asking; they're local and reversible. Anything touching other stacks, shared mounts, accounts, or the default herdr server goes to the developer.
 
+## Keep tool output small
+Bash results were 31% of one supervisor session's context (2026-12-08). Every byte you read is resent on every later turn.
+- Read a report's `## Summary` first (`sed -n '1,/^## Details/p'`), and open `## Details` only for what you need.
+- Cap every listing, log and diff: `| head`, `| tail`, `grep -m`, `git show --stat`, `git diff -- <file> | head -80`. Never `cat` a log or a CSV; use `Read` with offset/limit, or summarize it with a short script.
+- Send noisy commands' output to a scratchpad file and print only the last lines (`> log 2>&1; tail -3 log`). Do this for `z up`, `z build` and gradle.
+- Silence the helper's chatter when nothing needs reading (`>/dev/null` on `fleet state`).
+
 ## Gotchas
+- A gradle daemon left running in a stack's container holds `~/.gradle/caches/journal-1`, and the stack's Jenkins jobs that start gradle then fail with "Timeout waiting to lock journal cache". Have crewmates use `gradle --no-daemon` while Jenkins jobs run, or `gradle --stop` first.
 - `z feature rm` deletes the worktree, `.sidecar/` included. That's why `fleet down` archives `deliverables/` first. Archive layout: `archive/reports/<ticket>/<name>`.
 - Never run `z feature rm` from inside the stack's own pane or shell. `fleet down` runs it from `worktrees/main`.
 - The crewmate's `Bash` runs in the container: the worktree is at `/opt/zfin/source_roots/zfin.org`, the site is at `https://httpd/` (self-signed), and there's no `gh` and no `acli`.
