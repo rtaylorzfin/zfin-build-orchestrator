@@ -89,6 +89,7 @@ Bash results were 31% of one supervisor session's context (2026-12-08). Every by
 - Silence the helper's chatter when nothing needs reading (`>/dev/null` on `fleet state`).
 
 ## Gotchas
+- Tearing down a `--shared-db` stack: `z feature rm` runs `docker compose down -v` on that stack's own project only, so the shared DB and its volume survive. The shared containers are attached to the stack's network, though, so first run `docker network disconnect <t>_default zfin_shared_resources-db-1` (and `-solr-1`). That way the network removal can't fail on active endpoints.
 - A gradle daemon left running in a stack's container holds `~/.gradle/caches/journal-1`, and the stack's Jenkins jobs that start gradle then fail with "Timeout waiting to lock journal cache". Have crewmates use `gradle --no-daemon` while Jenkins jobs run, or `gradle --stop` first.
 - `z feature rm` deletes the worktree, `.sidecar/` included. That's why `fleet down` archives `deliverables/` first. Archive layout: `archive/reports/<ticket>/<name>`.
 - Never run `z feature rm` from inside the stack's own pane or shell. `fleet down` runs it from `worktrees/main`.
