@@ -26,7 +26,7 @@ provisioning -> briefed -> plan-review -> implementing -> my-review -> ready-to-
 ```
 
 1. **Intake.** `acli jira workitem view <KEY>`. Read the comments: they often supersede the description. Check linked tickets and prior-art commits (`git log --grep`).
-   - **Rework of a merged ticket:** if the ticket's branch is already merged into main and the ticket got requested changes, work on a new branch `<ticket>-v2` (then `-v3`, ...) cut from main: `$F up zfin-1111-v2`. The Jira key and commit prefix stay `ZFIN-1111`; `fleet` derives them from the stack name. Check with `git log --oneline origin/main --grep <KEY>` or `gh pr list -R ZFIN/zfin --search <KEY> --state merged`.
+   - **Rework of a merged ticket:** if the ticket's branch is already merged into main and the ticket got requested changes, work on a new branch `<ticket>-v2` (then `-v3`, ...) cut from main: `$F up zfin-1111-v2`. The Jira key and commit prefix stay `ZFIN-1111`; `fleet` derives them from the stack name. Check with `git log --oneline origin/main --grep <KEY>` or `gh pr list -R ZFIN/zfin --search <KEY> --state merged`. Pick the first `-vN` not already used as a branch name: `git ls-remote origin 'refs/heads/<ticket>*'` (and `canon`). A merged follow-up PR can already have used `-v2`; on 2026-12-09 a second `zfin-10503-v2` was rejected on push and had to be renamed `-v3`.
 2. **Provision.** Ask once for the whole batch: "provision N stacks? (y/n)". Then:
    - `$F up <ticket> [z flags]`. The default is `-y --up --deploy --liquibase --node`. Use `--no-seed` and so on for a cold stack. Parallel runs are safe since orchestrator 08d4798.
    - Wait with `$F up-wait <ticket>`, **in the background** (`run_in_background`), so you stay responsive.
@@ -97,6 +97,7 @@ Bash results were 31% of one supervisor session's context (2026-12-08). Every by
 - A gradle daemon left running in a stack's container holds `~/.gradle/caches/journal-1`, and the stack's Jenkins jobs that start gradle then fail with "Timeout waiting to lock journal cache". Have crewmates use `gradle --no-daemon` while Jenkins jobs run, or `gradle --stop` first.
 - `z feature rm` deletes the worktree, `.sidecar/` included. That's why `fleet down` archives `deliverables/` first. Archive layout: `archive/reports/<ticket>/<name>`.
 - Never run `z feature rm` from inside the stack's own pane or shell. `fleet down` runs it from `worktrees/main`.
+- Reading a crewmate's pane (`herdr pane read <pane> --lines N`): the line in its input box, e.g. `❯ Read .sidecar/inbox/015.md and follow it.`, is usually Claude Code's greyed **suggested next prompt**, not typed text; plain text can't show the difference. Ignore it. Judge the crewmate's state from the transcript above it, the mailbox files and `fleet status`. Also, `fleet status` shows a crewmate as `done` while it is idle waiting on its own background shell or monitor (e.g. a long DB job), so check the pane before calling it stalled.
 - The crewmate's `Bash` runs in the container: the worktree is at `/opt/zfin/source_roots/zfin.org`, the site is at `https://httpd/` (self-signed), and there's no `gh` and no `acli`.
 - Run loads and reports as their **Jenkins job**, not `gradle <task>`: the developer wants the archived artifacts and build history.
   - Jenkins isn't started by provisioning: run `z build deploy-jenkins`.

@@ -68,6 +68,12 @@ RUN npm install -g @playwright/mcp@${PLAYWRIGHT_MCP_VERSION} \
 ENV NPM_CONFIG_PREFIX=/opt/claude-code
 ENV PATH=/opt/claude-code/bin:${PATH}
 
+# No greyed "suggested next prompt" in the crewmate's input box: the supervisor reads panes as
+# plain text (`herdr pane read`), where the suggestion looks like typed input. An ENV, not
+# settings.json: it wins over any setting and reaches existing claude_home volumes, which keep
+# the settings they were seeded with.
+ENV CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false
+
 # Defaults seeded into ~/.claude on first run. They cannot simply live at ~/.claude/ in the
 # image: the claude_home VOLUME mounts over that path, so anything baked there is hidden.
 # The profile below copies them in when the volume is empty, which also means an existing
