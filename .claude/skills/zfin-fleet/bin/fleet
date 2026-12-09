@@ -19,9 +19,14 @@
 # the supervisor asks the developer first and passes --yes only after a "yes".
 set -euo pipefail
 
-STACKS=${ZFIN_DEV_ROOT:-/opt/zfin/source_roots/stacks}
-WT=$STACKS/worktrees
-ARCHIVE=$STACKS/archive/reports
+# Same resolution as z itself: ZFIN_DEV_ROOT (zfin-dev.env, found by walking up) and its overrides.
+# One `z config ls` (each z call starts a JVM, ~2.5s) instead of a `get` per setting.
+_zcfg=$(z config ls 2>/dev/null || true)
+WT=$(awk '$1=="ZFIN_WORKTREES_DIR"{print $3}' <<<"$_zcfg")
+ARCHIVE=$(awk '$1=="ZFIN_ARCHIVE_DIR"{print $3}' <<<"$_zcfg")/reports
+if [[ "$WT" != /* || "$ARCHIVE" != /* ]]; then   # z prints "-" when there's no tree
+  echo "fleet: z config couldn't resolve ZFIN_WORKTREES_DIR/ZFIN_ARCHIVE_DIR (run inside the dev tree, or export ZFIN_DEV_ROOT)" >&2; exit 2
+fi
 SKILL_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PY=${FLEET_PYTHON:-python3}
 

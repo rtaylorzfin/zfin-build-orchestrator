@@ -9,9 +9,11 @@ You are the **supervisor**. Each ticket gets its own feature stack (`z feature n
 
 Helper: `F=<this skill dir>/bin/fleet`. Run `$F` with no arguments for its usage. It does the mechanical steps; the judgment calls stay with you.
 
+**Paths.** `archive/...` and `worktrees/...` in this skill and in `docs/sidecar-fleet.md` are **not** relative to your working directory (`orchestrator`). Resolve them with `z config get ZFIN_ARCHIVE_DIR` and `z config get ZFIN_WORKTREES_DIR` (both default to under `ZFIN_DEV_ROOT`, the directory holding `zfin-dev.env`, found by walking up). For example, a ticket's mailbox is `$(z config get ZFIN_WORKTREES_DIR)/<t>/.sidecar/`.
+
 ## Preconditions
 - `HERDR_ENV=1`: you are running inside herdr. If not, stop and tell the developer.
-- You were started in `stacks/orchestrator`, which is why this skill loaded. Keep that as the working directory: `fleet` resolves the stacks root from `ZFIN_DEV_ROOT`, not from it.
+- You were started in `stacks/orchestrator`, which is why this skill loaded. Keep that as the working directory: `fleet` resolves its paths through `z config`, which finds the dev tree by walking up from it.
 - Run `herdr` commands against the developer's **default** session. Never stop the default herdr server.
 - `acli` (Jira) and `gh` work on the host. The container has neither, so gather that data yourself and put it in `.sidecar/data/`.
 - Jira fields, ADF descriptions (`bin/md2adf.py` / `bin/adf2md.py`), creating, linking and the developer's grooming conventions: `docs/jira.md`.
@@ -50,7 +52,7 @@ provisioning -> briefed -> plan-review -> implementing -> my-review -> ready-to-
 
 ## Session handoff
 A long supervisor session re-sends its whole history every turn. Once it has been summarized, or when the work moves to a new batch, suggest a fresh session with a handoff.
-- **Start of a session:** read the newest `archive/handoffs/*.md`, if there is one, then run `$F status`.
+- **Start of a session:** read the newest handoff, if there is one (`ls -t "$(z config get ZFIN_ARCHIVE_DIR)"/handoffs/*.md | head -1`), then run `$F status`.
 - **Writing one** (`archive/handoffs/YYYY-MM-DD.md`, never the scratchpad): only what no `state.md`, memory or doc holds:
   - work outside the fleet (tickets without a stack, ad hoc analyses);
   - anything awaiting the developer's y, with the exact draft's path;
