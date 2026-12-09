@@ -59,6 +59,8 @@ A long supervisor session re-sends its whole history every turn. Once it has bee
   - offers the developer hasn't answered;
   - scratchpad files worth keeping: copy them first (`archive/reports/<ticket>/`), and record where they went.
   Before writing, bring every ticket's `state.md` up to date, so the handoff can just point at `$F status`. Keep it to a page.
+- **Ending the old session:** tell the developer to quit it with **"Exit and stop tasks"**, not "Move to background and exit". A backgrounded session stays alive: when its `fleet wait`s return it wakes up and acts, so two supervisors brief the same crewmate (2026-12-08: 10368 got 006 and 007 a minute apart). The new session restarts the waits itself.
+- **At the start of a session,** run `ps -ax -o pid,command | grep '[f]leet wait'`. Any wait you didn't start belongs to an old session: stop it (and check ListAgents for that session) before starting your own.
 
 ## Review checklist
 - [ ] Read the whole diff, and judge whether its scope is minimal.
