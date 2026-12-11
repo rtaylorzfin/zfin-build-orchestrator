@@ -129,6 +129,11 @@ class SeedBuild {
         // Named after the project, not `src`: git registers a worktree under its directory's
         // name, and `git worktree list` should say what this one is.
         def src = new File(stage, project)
+        // The build writes into src from the compile container: see ZfinUtil.CONTAINER_UID.
+        if (!src.isDirectory()) {
+            def unwritable = zfinUtil.containerWriteProblem(stage)
+            if (unwritable) die(unwritable)
+        }
         // Base compose plus the feature overlay (a stack of ours: no certbot/fail2ban, advertises
         // nothing) and the worktree overlay (the build runs in its own git worktree, and the ant
         // build needs git). Colon-joined, as COMPOSE_FILE takes it (set below).
@@ -402,7 +407,8 @@ class SeedBuild {
         info("  both read in place, mounted read-only")
 
         // The worktree first: which loaddb it builds decides how the dump can be mounted.
-        runCommand(['git', '-C', repoTop, 'worktree', 'add', '--detach', src.absolutePath, commit])
+        // umask 002: the compile container writes into this tree through the shared group.
+        runCommand(ZfinUtil.groupWritable(['git', '-C', repoTop, 'worktree', 'add', '--detach', src.absolutePath, commit]))
 
         // ---- mount the inputs read-only; the tasks are told the exact file -------------------
         // The dump's GRANDPARENT, not its directory: loaddb scans for the newest dated

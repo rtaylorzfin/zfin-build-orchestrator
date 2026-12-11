@@ -184,6 +184,49 @@ class ZfinUtil {
      *  which sits beside the features under worktrees/ (as worktrees/main) but is not one. */
     static boolean isLinkedWorktree(File dir) { new File(dir, '.git').isFile() }
 
+    // --- who can write a worktree -----------------------------------------------------------
+    // The compile container mounts the worktree read-write and writes into it (zfin.properties,
+    // node_modules, build/) as its `gradle` user: uid 1000, whose primary group the base image
+    // renames to `zfin`, gid 1000 (docker/base/Dockerfile). On Linux there is no ownership
+    // mapping, so a developer who is NOT uid 1000 shares the tree with it through that group:
+    // the worktree's parent is setgid `zfin`, and the tree has to be group-WRITABLE. Git checks
+    // a tree out with the caller's umask, and a 022 umask (the default on a fresh VM) leaves
+    // every directory drwxr-sr-x -- the container then dies with "Permission denied" at its
+    // first write, after the volumes are already restored.
+    static final int CONTAINER_UID = 1000
+    static final int CONTAINER_GID = 1000
+
+    /** `cmd` run under umask 002, so whatever it creates is group-writable whatever the
+     *  caller's own umask. For `git worktree add`: see CONTAINER_UID. */
+    static List groupWritable(List cmd) { ['sh', '-c', 'umask 002 && exec "$@"', 'sh'] + cmd }
+
+    /** Why the compile container could not write a tree created under `dir`, or null if it
+     *  can. Only Linux and a uid other than CONTAINER_UID can go wrong (Docker Desktop maps
+     *  ownership; uid 1000 owns the tree outright). `dir` need not exist yet: the nearest
+     *  existing ancestor is what a new directory inherits its group from. Never dies. */
+    String containerWriteProblem(File dir) {
+        if (!System.getProperty('os.name').toLowerCase().contains('linux')) return null
+        def uid = captureOutput(['id', '-u'])
+        if (!uid || uid == CONTAINER_UID.toString()) return null
+        def at = dir.absoluteFile
+        while (at != null && !at.isDirectory()) at = at.parentFile
+        if (at == null) return null
+        int gid, mode
+        try {
+            def p = at.toPath()
+            gid  = java.nio.file.Files.getAttribute(p, 'unix:gid') as int
+            mode = java.nio.file.Files.getAttribute(p, 'unix:mode') as int
+        } catch (Exception ignored) { return null }   // no unix view: nothing to judge by
+        def wrong = []
+        if (gid != CONTAINER_GID) wrong << "group ${gid}, not ${CONTAINER_GID}"
+        if ((mode & 02000) == 0) wrong << 'not setgid'
+        if (!wrong) return null
+        "${at} is ${wrong.join(' and ')}." +
+            "\n   The compile container writes into the worktree as uid ${CONTAINER_UID} (group ${CONTAINER_GID}, `zfin`);" +
+            "\n   you are uid ${uid}, so it can only write there through that group. Fix it once:" +
+            "\n     sudo chgrp ${CONTAINER_GID} '${at}' && sudo chmod g+ws '${at}'"
+    }
+
     /** Is `dir` a feature worktree (rather than a checkout's own stack)? A linked worktree
      *  directly under the worktrees dir. Never dies: this runs for `z help` and `z status` on
      *  a host with no dev tree yet. */

@@ -446,6 +446,12 @@ class NewFeature {
             die("$wtPath exists and is not a feature worktree" +
                 (wt.canonicalFile == REPO.canonicalFile ? " (it is the main checkout)" : '') +
                 ".\n   Choose another ticket name.", 2)
+        // Before anything is created: otherwise this surfaces as "Permission denied" from npm ci,
+        // after the volumes are restored. See ZfinUtil.CONTAINER_UID.
+        if (!wt.isDirectory()) {
+            def unwritable = zfinUtil.containerWriteProblem(WT_PARENT)
+            if (unwritable) die(unwritable)
+        }
 
 // Settle the branch BEFORE anything is created (loopback alias, worktree, .env, volumes),
 // so a wrong answer here costs nothing to retry. Skipped when the worktree already exists:
@@ -602,8 +608,10 @@ class NewFeature {
 // 1. worktree + branch (separate host path => its own mounted source tree)
         step(useExisting ? 'worktree (existing branch)' : 'worktree + branch')
         if (!wt.isDirectory()) {
-            runCommand(useExisting ? ['git', '-C', REPO.absolutePath, 'worktree', 'add', wtPath, branch]
-                                   : ['git', '-C', REPO.absolutePath, 'worktree', 'add', wtPath, '-b', branch, base])
+            // umask 002: the compile container writes into this tree through the shared group.
+            runCommand(ZfinUtil.groupWritable(
+                    useExisting ? ['git', '-C', REPO.absolutePath, 'worktree', 'add', wtPath, branch]
+                                : ['git', '-C', REPO.absolutePath, 'worktree', 'add', wtPath, '-b', branch, base]))
         } else {
             info("worktree $wtPath already exists, reusing")
         }
