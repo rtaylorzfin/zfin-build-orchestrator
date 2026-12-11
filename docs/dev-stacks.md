@@ -309,6 +309,7 @@ z feature new review-pr -y --existing-branch --branch someones-branch --up
 #    current shell: `cd` changes the CALLING shell, which a child process cannot reach.
 #    Hence the session.)
 z run -c "gradle dirtydeploy"               # deploy this branch's delta (warm app)
+z run -- ./script --tables a,b --out x    # or: args passed as-is, no shell string to quote
 # ...edit / dirtydeploy loop...
 
 # ...without --tmux, just cd there -- every z command then targets this stack:

@@ -103,6 +103,17 @@ class StackOps {
             requireStack()
             if (!isExec) refuseIfFrozen()
             def (svc, da, ba) = parseSvc(a)
+            // `z run [svc] -- cmd arg...`: run cmd with exactly these arguments, no shell string
+            // to quote. Still under a login shell (the profile sets SOURCEROOT/TARGETROOT/PATH),
+            // so `z run -- ./script --tables a,b --outdir x` needs no quotes, where `z run -c
+            // ./script --tables ...` would hand bash the flags as $0, $1... Each argument is
+            // single-quoted into the -c string rather than passed as "$@": the login profile
+            // reads $1 (it tried to load properties from "printf" when we passed positionals).
+            if (ba && ba[0] == '--') {
+                if (ba.size() < 2) die("z $op --: no command given")
+                def q = { String s -> "'" + s.replace("'", "'\\''") + "'" }
+                ba = ['-c', 'exec ' + ba.drop(1).collect(q).join(' ')]
+            }
             if (svc == StackConfig.CLAUDE_SERVICE) prepareClaudeToken()
             if (isExec) compose(['exec'] + (System.console() ? [] : ['-T']) + da + [svc, 'bash', '-l'] + ba)
             // --no-deps: `docker compose run` starts a service's dependencies by default, so a

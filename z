@@ -59,6 +59,7 @@ def USAGE = '''z -- ZFIN dev-stack tooling. Run it as `z <cmd>` from a checkout 
 Stack ops (act on the stack that owns the working directory):
   z run  [svc] [args]   run a command in a fresh container (default svc: compile)
                         e.g. z run -c "gradle dirtydeploy"   (== zrun -c "...")
+                        or   z run -- ./script --flag a,b   (args passed as-is, no quoting)
   z exec [svc] [args]   exec into the running container (default: compile)
   z up   [svc...]       start service(s)            (default: all)
   z up svc... --arch amd64|arm64   ...from that arch's image, this run only
