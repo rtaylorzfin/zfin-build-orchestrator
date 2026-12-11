@@ -30,7 +30,7 @@ _z_complete() {
     local cur sub argstart=2
     cur="${COMP_WORDS[COMP_CWORD]}"
     if (( COMP_CWORD == 1 )); then
-        COMPREPLY=( $(compgen -W "run exec up stop down pull log restart status freeze thaw resetwal build feature seed shared scaffold fresh-install shell-init env config cert proxy web help" -- "$cur") )
+        COMPREPLY=( $(compgen -W "run exec up recreate stop down pull log restart status freeze thaw resetwal build feature seed shared scaffold fresh-install shell-init env config cert proxy web help" -- "$cur") )
         return
     fi
     sub="${COMP_WORDS[1]}"
@@ -38,7 +38,7 @@ _z_complete() {
     local services="base compile claude db solr httpd tomcat tomcatdebug blast mailpit jenkins ncbiload fail2ban certbot elasticsearch filebeat metricbeat kibana jbrowse processgff"
     case "$sub" in
         run|exec)                  COMPREPLY=( $(compgen -W "$services -u" -- "$cur") ) ;;
-        up)                        if [[ "${COMP_WORDS[COMP_CWORD-1]}" == --arch ]]; then COMPREPLY=( $(compgen -W "amd64 arm64" -- "$cur") )
+        up|recreate)               if [[ "${COMP_WORDS[COMP_CWORD-1]}" == --arch ]]; then COMPREPLY=( $(compgen -W "amd64 arm64" -- "$cur") )
                                    else COMPREPLY=( $(compgen -W "$services --arch" -- "$cur") ); fi ;;
         stop|pull|log|restart)     COMPREPLY=( $(compgen -W "$services" -- "$cur") ) ;;
         status)                    COMPREPLY=( $(compgen -W "-v --verbose --json" -- "$cur") ) ;;
