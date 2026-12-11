@@ -59,7 +59,12 @@ class Scaffold {
                     'cache', 'config', 'config/certs']
         if (doMounts) dirs += ['mounts', 'mounts/unloads', 'mounts/unloads/db', 'mounts/unloads/solr',
                                'mounts/research', 'mounts/blast', 'mounts/downloads',
-                               'mounts/loadUp', 'mounts/gff3', 'mounts/hh_atlas']
+                               'mounts/loadUp', 'mounts/gff3', 'mounts/hh_atlas'] +
+                              // What docker/compile/generate_base.sh makes at every login shell in
+                              // the compile container. Made here, or Docker makes vol/ itself as
+                              // root (for the vol/prod/gff3 bind mount) and those mkdirs fail.
+                              (['', '/archive', '/blast', '/central', '/prod', '/prod/gff3', '/unloads', '/users']
+                                      .collect { "mounts/research/vol$it".toString() })
 
         info("dev tree root: $root${dryRun ? '   (--dry-run)' : ''}")
 
@@ -87,6 +92,18 @@ class Scaffold {
         if (clashed)
             die("cannot create (exists as a file, or permission denied):\n" +
                 clashed.collect { "     $root/$it" }.join('\n'))
+
+        // The containers write into the mounts as uid 1000. Anyone else shares them through the
+        // `zfin` group (gid 1000): group-writable and setgid, whatever this shell's umask. Only
+        // what we just made -- an existing directory's mode is its owner's business.
+        // See ZfinUtil.CONTAINER_UID.
+        def newMounts = made.findAll { it.startsWith('mounts') }.collect { new File(root, it).absolutePath }
+        // Two calls: setgid is refused outright for a group you are not in (macOS: the whole
+        // chmod fails), and group-writable must not depend on it.
+        if (newMounts && !dryRun) {
+            zfinUtil.runQuietly(['chmod', 'g+w'] + newMounts)
+            zfinUtil.runQuietly(['chmod', 'g+s'] + newMounts)
+        }
 
         made.each  { println "  ${dryRun ? 'would create' : 'created'}  $it" }
         had.each   { println "  exists        $it" }
