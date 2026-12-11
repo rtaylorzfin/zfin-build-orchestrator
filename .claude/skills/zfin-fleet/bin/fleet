@@ -97,7 +97,10 @@ cmd_up() {
   local p; p=$(pane "$t" 1)
   # On success, leave pane 1's shell in the stack's worktree, so the developer can push from it.
   # (A failed run stays in worktrees/main, where a retry would start.)
-  herdr pane run "$p" "cd $WT/main && z feature new $t ${flags[*]} --no-tmux 2>&1 | tee /tmp/fleet-$t-provision.log; rc=\${PIPESTATUS[0]}; echo FLEET-PROVISION-EXIT=\$rc; [ \$rc -eq 0 ] && cd $(wtdir "$t")"
+  # Quote each flag for the pane's shell: a `--desc "two words"` (or a `#`) unquoted there
+  # split into stray arguments and a comment -- z took a word of it as the feature name.
+  local qflags; qflags=$(printf '%q ' "${flags[@]}")
+  herdr pane run "$p" "cd $WT/main && z feature new $t ${qflags}--no-tmux 2>&1 | tee /tmp/fleet-$t-provision.log; rc=\${PIPESTATUS[0]}; echo FLEET-PROVISION-EXIT=\$rc; [ \$rc -eq 0 ] && cd $(wtdir "$t")"
   say "provisioning $t in $p (log /tmp/fleet-$t-provision.log); wait with: fleet up-wait $t"
 }
 
